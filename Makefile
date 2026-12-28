@@ -33,29 +33,49 @@ endif
 
 .PHONY: gardener-setup
 gardener-setup:
-	@echo "enter project name"; \
-	read PROJECT; \
-	echo "enter seed name"; \
-	read SEED; \
-	echo "enter shoot name"; \
-	read SHOOT; \
-	echo "enter cluster provider(gcp|aws|azure|vsphere|openstack|alicloud|metal)"; \
-	read PROVIDER; \
-	./hack/gardener_local_setup.sh --seed $$SEED --shoot $$SHOOT --project $$PROJECT --provider $$PROVIDER
+	@if [ -n "$(PROFILE)" ]; then \
+		PROFILE="dev/$(PROFILE).env"; \
+		if [ ! -f "$$PROFILE" ]; then echo "Profile file $$PROFILE not found"; exit 1; fi; \
+		. "$$PROFILE"; \
+		echo "Using profile: $(PROFILE)"; \
+		echo "  SEED=$$SEED  SHOOT=$$SHOOT  PROJECT=$$PROJECT  PROVIDER=$$PROVIDER"; \
+		cp "$$PROFILE" dev/last.env; \
+		./hack/gardener_local_setup.sh --seed $$SEED --shoot $$SHOOT --project $$PROJECT --provider $$PROVIDER; \
+	else \
+		echo "enter project name"; \
+		read PROJECT; \
+		echo "enter seed name"; \
+		read SEED; \
+		echo "enter shoot name"; \
+		read SHOOT; \
+		echo "enter cluster provider(gcp|aws|azure|vsphere|openstack|alicloud|metal)"; \
+		read PROVIDER; \
+		./hack/gardener_local_setup.sh --seed $$SEED --shoot $$SHOOT --project $$PROJECT --provider $$PROVIDER; \
+	fi
 
 .PHONY: gardener-local-mcm-up
 gardener-local-mcm-up: gardener-setup
-	$(MAKE) start;
+	$(MAKE) start
 
 .PHONY: gardener-restore
 gardener-restore:
-	@echo "enter project name"; \
-	read PROJECT; \
-	echo "enter shoot name"; \
-	read SHOOT; \
-	echo "enter cluster provider(gcp|aws|azure|vsphere|openstack|alicloud|metal)"; \
-	read PROVIDER; \
-	./hack/gardener_local_restore.sh --shoot $$SHOOT --project $$PROJECT --provider $$PROVIDER
+	@if [ -n "$(PROFILE)" ]; then \
+		PROFILE="dev/$(PROFILE).env"; \
+		if [ ! -f "$$PROFILE" ]; then echo "Profile file $$PROFILE not found"; exit 1; fi; \
+		. "$$PROFILE"; \
+		echo "Using profile: $(PROFILE)"; \
+		echo "  SEED=$$SEED  SHOOT=$$SHOOT  PROJECT=$$PROJECT  PROVIDER=$$PROVIDER"; \
+		./hack/gardener_local_restore.sh --shoot $$SHOOT --project $$PROJECT --provider $$PROVIDER; \
+	else \
+		echo "enter project name"; \
+		read PROJECT; \
+		echo "enter shoot name"; \
+		read SHOOT; \
+		echo "enter cluster provider(gcp|aws|azure|vsphere|openstack|alicloud|metal)"; \
+		read PROVIDER; \
+		./hack/gardener_local_restore.sh --shoot $$SHOOT --project $$PROJECT --provider $$PROVIDER; \
+	fi
+
 
 
 ###########################################
